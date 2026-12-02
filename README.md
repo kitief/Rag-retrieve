@@ -2,7 +2,7 @@
 
 > 把课件、讲义、教材变成能对话的私人助教
 >
-> **版本 `beta-v1.0`** · 仓库地址：<https://github.com/kitief/Rag-retrieve>
+> **版本 `beta-v1.1`** · 仓库地址：<https://github.com/kitief/Rag-retrieve>
 >
 > 简体中文 | [English](README.en.md)
 
@@ -46,7 +46,7 @@ RagVault 是一个装在 Windows 上的学习工具。你把 PDF 课件、PPT �
 
 ### 装
 
-1. 从 [Releases](https://github.com/kitief/Rag-retrieve/releases/tag/beta-v1.0) 下载 `RagVault_1.0.0_x64-setup.exe`（仓库是私有的，需要登录 GitHub）。
+1. 从 [Releases](https://github.com/kitief/Rag-retrieve/releases/tag/beta-v1.1) 下载 `RagVault_1.1.0_x64-setup.exe`（仓库是私有的，需要登录 GitHub）。
 2. 双击安装。装到 `%LOCALAPPDATA%\RagVault`，**不需要管理员权限**。
 3. 安装包没有代码签名，Windows 会弹「已保护你的电脑」——点「更多信息」→「仍要运行」。也可以先对安装包右键 → 属性 → 勾选「解除锁定」。
 
@@ -330,7 +330,7 @@ cd ..\frontend
 npm run lint
 ```
 
-`backend/tests/conftest.py` 用内存 SQLite，不依赖任何外部服务。当前规模：**141 个测试**（认证、各格式解析器、PDF 分层流水线、摄取进度、Chroma 守卫、连接状态持久化、JWT 密钥）。
+`backend/tests/conftest.py` 用内存 SQLite，不依赖任何外部服务。当前规模：**149 个测试**（认证、各格式解析器、PDF 分层流水线、摄取进度、Chroma 守卫、连接状态持久化、JWT 密钥、学习计划）。
 
 > `conftest.py` 会固定 `JWT_SECRET`。否则每跑一次测试都会在仓库里生成一个 `.jwt_secret`。
 
@@ -519,9 +519,10 @@ Remove-Item -Recurse "$env:APPDATA\com.ragvault.desktop"
 
 MIT License，详见 [LICENSE](LICENSE)。
 
-本版本（`beta-v1.0`）衍生自 Meet Paladiya 的原始
+本版本（`beta-v1.1`）衍生自 Meet Paladiya 的原始
 [RagVault](https://github.com/Meet-paladiya/RagVault) 项目。上游提交历史被有意丢弃；
 本仓库从单个 `alpha-v1.1` 提交开始，`alpha-v1.2` 增加了设置对话框，
 `alpha-v2.2` 增加了 Windows 桌面版（Tauri v2 壳 + PyInstaller 后端，详见
 [docs/desktop-packaging.md](docs/desktop-packaging.md)），`beta-v1.0` 补上了学习计划、
-按安装随机生成的 JWT 密钥，并把 README 改写成面向使用者的样子。
+按安装随机生成的 JWT 密钥，并把 README 改写成面向使用者的样子；
+`beta-v1.1` 修复了学习计划与会话标题在推理型模型（如 `deepseek-flash`）上返回空白的问题。

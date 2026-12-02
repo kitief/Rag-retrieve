@@ -229,6 +229,32 @@ def _retryable_status(status_code: int) -> bool:
     return status_code in {408, 409, 425, 429} or status_code >= 500
 
 
+# ─── Completion budget ───────────────────────────────────────────────────────
+
+# Several providers answer in two phases: a hidden reasoning trace
+# ("reasoning_content" on DeepSeek flash/v4, o-series on OpenAI, ...) and only
+# then the visible "content". Both phases are charged to the SAME max_tokens
+# completion budget, so a cap that looks generous for the answer alone can be
+# eaten entirely by reasoning: the provider still returns HTTP 200, but with
+# finish_reason "length" and an EMPTY content string.
+#
+# That silent truncation is how the study-plan dialog ended up showing
+# "no study plan was returned": the call asked for 1200 tokens, the model spent
+# ~1060 of them thinking, and the visible plan came back empty.
+#
+# max_tokens is a ceiling, not a reservation - generation stops as soon as the
+# model is done - so lifting small caps costs nothing on short answers while
+# making room for a reasoning phase plus the answer it precedes.
+MIN_COMPLETION_TOKENS = 4000
+
+
+def _effective_max_tokens(max_tokens: int | None) -> int | None:
+    """Lift caller-supplied completion caps above the reasoning floor."""
+    if max_tokens is None:
+        return None
+    return max(max_tokens, MIN_COMPLETION_TOKENS)
+
+
 # ─── Non-streaming completion ────────────────────────────────────────────────
 
 async def chat_completion(
@@ -256,8 +282,9 @@ async def chat_completion(
         "temperature": temperature,
         "stream": False,
     }
-    if max_tokens is not None:
-        payload["max_tokens"] = max_tokens
+    budget = _effective_max_tokens(max_tokens)
+    if budget is not None:
+        payload["max_tokens"] = budget
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
 
@@ -316,15 +343,31 @@ def _parse_completion_text(response: httpx.Response) -> str:
         raise LLMRequestError(f"LLM returned non-JSON body: {exc}") from exc
 
     try:
-        content = data["choices"][0]["message"]["content"]
+        choice = data["choices"][0]
+        content = choice["message"]["content"]
     except (KeyError, IndexError, TypeError) as exc:
         raise LLMRequestError(
             f"Unexpected LLM response shape: {str(data)[:300]}"
         ) from exc
 
     if content is None:
-        return ""
-    return str(content)
+        content = ""
+    text = str(content)
+
+    # An empty body caused by the token budget is a failure, not an answer:
+    # callers would render it as "nothing came back" and the user would retry
+    # forever without learning that the cap is what stopped the model.
+    if not text.strip() and choice.get("finish_reason") == "length":
+        reasoning = (choice.get("message") or {}).get("reasoning_content")
+        raise LLMRequestError(
+            "The model used its entire completion budget on reasoning and "
+            "returned an empty answer (finish_reason=length, "
+            f"reasoning_chars={len(str(reasoning or ''))}). "
+            "Raise the token budget or pick a model without a separate "
+            "reasoning phase."
+        )
+
+    return text
 
 
 # ─── Streaming completion ────────────────────────────────────────────────────
@@ -350,8 +393,9 @@ async def stream_chat_completion(
         "temperature": temperature,
         "stream": True,
     }
-    if max_tokens is not None:
-        payload["max_tokens"] = max_tokens
+    budget = _effective_max_tokens(max_tokens)
+    if budget is not None:
+        payload["max_tokens"] = budget
 
     async with _get_semaphore(resolved.max_concurrency):
         async with httpx.AsyncClient(timeout=resolved.timeout) as client:

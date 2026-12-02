@@ -45,6 +45,20 @@ def format_weak_topics_node(state: RecommendationState) -> RecommendationState:
     return state
 
 
+def _offline_plan(title: str, topics: list[str]) -> str:
+    """Build a deterministic plan from the weak topics, without the LLM."""
+    theme_count = min(3, max(1, len(topics)))
+    # The template renders {topics} as Markdown, so hand it a bulleted string
+    # rather than the raw list (str(list) would emit a Python repr).
+    bullets = "\n".join(f"- {topic}" for topic in topics[:10])
+    payload = {
+        "title": title,
+        "topics": bullets,
+        "themes": theme_count,
+    }
+    return t("recommend.fallback", **payload)
+
+
 async def generate_study_plan_node(state: RecommendationState) -> RecommendationState:
     """Node 2: Call the cloud LLM to synthesize a personalised study plan."""
     topics = state["weak_topics"]
@@ -82,7 +96,17 @@ Keep the tone encouraging, structured, and concise. Use bullet points and bold t
             temperature=0.3,
             max_tokens=1200,
         )
-        state["study_plan"] = (plan or "").strip()
+        plan = (plan or "").strip()
+        if not plan:
+            # An empty body without an exception used to reach the dialog as
+            # "no study plan was returned", which hides every cause but the
+            # symptom. Fall back to a plan built from the weak topics we
+            # already have, so one bad completion never blanks the feature.
+            logger.warning(
+                "[RECOMMENDATIONS] LLM returned an empty plan; using the offline fallback.",
+            )
+            plan = _offline_plan(title, topics)
+        state["study_plan"] = plan
     except Exception as exc:
         logger.error("[RECOMMENDATIONS] LLM generation error: %s", exc)
         state["study_plan"] = llm_client.format_llm_error(exc)

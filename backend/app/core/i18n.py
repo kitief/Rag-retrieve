@@ -378,6 +378,42 @@ MESSAGES: Final[dict[str, dict[str, str]]] = {
             "继续保持！可以再测一次，或上传更多资料来挑战自己。"
         ),
     },
+    "recommend.fallback": {
+        "en": (
+            "## 📚 Study plan for {title}\n\n"
+            "> The AI coach could not be reached just now, so this plan is built "
+            "straight from the questions you missed. Every item below is a point "
+            "you got wrong in your recent quizzes.\n\n"
+            "**Concepts to revisit**\n\n"
+            "{topics}\n\n"
+            "**How to review**\n\n"
+            "1. Re-read the source material around each item above and write one "
+            "sentence that answers it in your own words.\n"
+            "2. Group the items into at most {themes} themes; items that share a "
+            "cause belong to the same theme.\n"
+            "3. Retake the quiz once each theme feels clear, and compare the new "
+            "wrong answers with this list.\n\n"
+            "**Next 3 days**\n\n"
+            "- Day 1: themes 1 and 2.\n"
+            "- Day 2: theme 3, plus a self-quiz with no notes.\n"
+            "- Day 3: retake the quiz and review what is still wrong."
+        ),
+        "zh": (
+            "## 📚 {title} 的学习计划\n\n"
+            "> 暂时无法连接 AI 教练，以下是直接根据你做错的题目整理的复习计划。"
+            "下面每一条都是你最近测验中答错的知识点。\n\n"
+            "**需要重新巩固的知识点**\n\n"
+            "{topics}\n\n"
+            "**怎么复习**\n\n"
+            "1. 回到原文，把这些知识点逐个读懂，并用自己的话各写一句解释。\n"
+            "2. 把它们归并为不超过 {themes} 个主题，出错原因相同的归为一类。\n"
+            "3. 每个主题弄懂后重做一次测验，把新的错题和这份清单对照。\n\n"
+            "**接下来三天**\n\n"
+            "- 第 1 天：主题 1 和主题 2。\n"
+            "- 第 2 天：主题 3，并在不看资料的情况下自测。\n"
+            "- 第 3 天：重做测验，复盘仍然出错的地方。"
+        ),
+    },
     # ── Settings dialog ──────────────────────────────────────────────────────
     "settings.unsupported_language": {
         "en": "Unsupported language. Available languages: {languages}.",

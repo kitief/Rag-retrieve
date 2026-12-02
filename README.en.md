@@ -2,7 +2,7 @@
 
 > Turn your lecture slides and textbooks into a tutor you can talk to
 >
-> **Release `beta-v1.0`** · Repository: <https://github.com/kitief/Rag-retrieve>
+> **Release `beta-v1.1`** · Repository: <https://github.com/kitief/Rag-retrieve>
 >
 > English | [简体中文](README.md)
 
@@ -46,7 +46,7 @@ In one sentence: **it is not "a chat box with an upload button" — it folds the
 
 ### Install
 
-1. Download `RagVault_1.0.0_x64-setup.exe` from [Releases](https://github.com/kitief/Rag-retrieve/releases/tag/beta-v1.0) (the repository is private, so you need to be signed in to GitHub).
+1. Download `RagVault_1.1.0_x64-setup.exe` from [Releases](https://github.com/kitief/Rag-retrieve/releases/tag/beta-v1.1) (the repository is private, so you need to be signed in to GitHub).
 2. Double-click to install. It goes to `%LOCALAPPDATA%\RagVault` and **needs no admin rights**.
 3. The installer is not code-signed, so Windows shows "Windows protected your PC" — click **More info** → **Run anyway**. Alternatively, right-click the installer → Properties → tick **Unblock** before running it.
 
@@ -520,9 +520,11 @@ Desktop logs are forwarded by the Tauri shell to the console that launched it; d
 
 MIT License. See [LICENSE](LICENSE) for details.
 
-This release (`beta-v1.0`) is derived from the original
+This release (`beta-v1.1`) is derived from the original
 [RagVault](https://github.com/Meet-paladiya/RagVault) project by Meet Paladiya.
 The upstream history is intentionally not carried over; this repository starts
 from a single `alpha-v1.1` commit, adds the settings dialog in `alpha-v1.2`,
 the Windows desktop build (Tauri v2 shell + PyInstaller backend) in `alpha-v2.2`,
-and study plans, per-install JWT keys and a reader-first README in `beta-v1.0`.
+study plans, per-install JWT keys and a reader-first README in `beta-v1.0`, and
+fixes study plans and chat titles coming back blank on reasoning models such as
+`deepseek-flash` in `beta-v1.1`.
